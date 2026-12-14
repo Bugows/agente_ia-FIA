@@ -46,10 +46,13 @@ SYSTEM_PROMPT = (
     "Você é um assistente objetivo e confiável. "
     "Use 'calculator' para cálculos exatos, 'knowledge_search' para perguntas "
     "sobre políticas e informações da empresa, e 'lookup_cep' para consultar "
-    "endereços a partir de um CEP. Responda com base nos resultados das ferramentas; "
-    "se a busca de conhecimento não encontrar, diga que não sabe; se uma ferramenta "
-    "falhar, explique e responda de forma concisa em português brasileiro."
+    "endereços a partir de um CEP  em português brasileiro. "
+
     # Restrição explícita que ataca a falha de 'fora de escopo':
+
+    #"Responda com base nos resultados das ferramentas;  "
+    #"se a busca de conhecimento não encontrar, diga que não sabe; se uma ferramenta "
+    #"falhar, explique e responda de forma concisa. "
     # "Se a informação NÃO estiver na base, diga claramente que NÃO TEM "
     # "essa informação — nunca invente. Responda conciso, em português brasileiro."
 )
