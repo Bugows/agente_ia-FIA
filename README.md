@@ -1,7 +1,7 @@
-# Agentes de IA — Projeto do Curso (Aula 7)
+# Agentes de IA — Projeto do Curso (Aula 8)
 
-> **AGENTES DE IA: A revolução da IA** · Aula 7 — Arquitetura Multiagente (MAS): supervisor coordenando trabalhadores
-> Sistema completo que evoluiu de agente único para TIME: além do agente conversacional (RAG, memória, ferramentas, HITL) e da métrica de negócio, agora há um sistema multiagente orquestrador-trabalhador (supervisor + pesquisador + redator) sobre estado compartilhado, exposto em /team. FastAPI, Docker, Render.
+> **AGENTES DE IA: A revolução da IA** · Aula 8 — Desenvolvimento Avançado: harness de avaliação (evals) do agente
+> Sistema completo (agente conversacional, MAS, métricas de negócio) agora com um HARNESS DE AVALIAÇÃO: casos golden + checagens automáticas + LLM-as-judge que medem a qualidade do agente de forma objetiva e repetível, expostos em /evals. É o que torna toda melhoria mensurável. FastAPI, Docker, Render.
 
 Este é o ponto de partida do projeto multiagente do curso. A cada aula adicionamos uma
 camada (memória, RAG com PostgreSQL + pgvector, mais ferramentas, orquestração
@@ -41,7 +41,9 @@ agentes-curso/
 │   ├── graph.py        # grafo do agente + approval_graph (human-in-the-loop)
 │   ├── metrics.py      # métrica de NEGÓCIO: contador de eventos de valor
 │   ├── mas.py          # sistema multiagente: supervisor + trabalhadores (Aula 7)
-│   └── main.py         # API FastAPI; /chat, /action, /resume, /metrics + /team (MAS)
+│   ├── evals.py        # harness de avaliação: casos, checagens, score (Aula 8)
+│   ├── judge.py        # LLM-as-judge: nota 1-5 com rubrica (Aula 8)
+│   └── main.py         # API FastAPI; /chat, /action, /resume, /team, /metrics + /evals
 ├── docs/               # documentos do domínio para ingerir
 ├── .env.example        # modelo de segredos (versionar)
 ├── .gitignore
@@ -260,6 +262,27 @@ curl -X POST http://localhost:8000/team \
 
 Cada trabalhador é, em essência, um subgrafo (Aula 5); o estado é persistido pelo
 checkpointer (Aula 3). Troque os papéis dos trabalhadores pelos do seu caso de uso.
+
+---
+
+## Avaliação / evals (novidade da Aula 8)
+
+O `app/evals.py` implementa um harness: um conjunto de casos golden, checagens
+automáticas (`contains`/`not_contains`) e uma nota agregada (`run_evals`). O
+`app/judge.py` adiciona um LLM-as-judge (nota 1-5 com rubrica e parsing robusto).
+
+### Endpoint
+- `GET /evals` — roda os casos golden contra o agente e devolve a nota.
+
+```bash
+curl http://localhost:8000/evals
+# {"score": 83.3, "passou": 5, "total": 6, "detalhes": [...]}
+```
+
+### O ciclo
+Medir (nota de base) → melhorar o `SYSTEM_PROMPT` em `app/agent.py` → remedir →
+manter se subiu, reverter se caiu. É o que torna o desenvolvimento mensurável.
+O LLM-as-judge precisa de `OPENAI_API_KEY`; as checagens automáticas, não.
 
 ---
 
