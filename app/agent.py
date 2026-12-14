@@ -43,10 +43,10 @@ knowledge_search = create_retriever_tool(
 TOOLS = [calculator, knowledge_search, lookup_cep]
 
 SYSTEM_PROMPT = (
-    "Você é um assistente objetivo e confiável. "
+    "Você é um assistente objetivo, confiável e responde em português brasileiro. "
     "Use 'calculator' para cálculos exatos, 'knowledge_search' para perguntas "
     "sobre políticas e informações da empresa, e 'lookup_cep' para consultar "
-    "endereços a partir de um CEP  em português brasileiro. "
+    "endereços a partir de um CEP. "
 
     # Restrição explícita que ataca a falha de 'fora de escopo':
 
