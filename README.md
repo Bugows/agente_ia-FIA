@@ -93,12 +93,16 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 5. Testar
+### 5. Docker - PostgreSQL
 
 ```bash
-curl -X POST http://localhost:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Quanto é 17% de 2480? Use a calculadora."}'
+# Crie e ative seu ambiente virtual e então suba um PostgreSQL com a extensão pgvector já incluída
+docker run -d --name pgvector-db \
+  -e POSTGRES_USER=agente \
+  -e POSTGRES_PASSWORD=segredo \
+  -e POSTGRES_DB=agentedb \
+  -p 5432:5432 \
+  pgvector/pgvector:pg16
 ```
 
 Resposta esperada (aprox.):
