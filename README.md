@@ -129,10 +129,6 @@ docker build -t agente-aula1 .
 docker run --rm -p 8000:8000 --env-file .env agente-aula1
 ```
 
-A resposta deve ser idêntica à execução local — agora vinda do container.
-
----
-
 ## Deploy no Render
 
 1. Suba o repositório para o GitHub (o `.env` **não** vai junto).
