@@ -90,18 +90,22 @@ cp .env.example .env
 > **Regra de segurança:** confirme que `.env` está no `.gitignore` antes do primeiro
 > commit. Uma chave da OpenAI vazada em repositório público é explorada em minutos.
 
-### 4. Subir a API
+### 4. Docker do postgreSQL
+
+```bash
+# Crie e ative seu ambiente virtual e então suba um PostgreSQL com a extensão pgvector já incluída
+docker run -d --name pgvector-db \
+  -e POSTGRES_USER=agente \
+  -e POSTGRES_PASSWORD=segredo \
+  -e POSTGRES_DB=agentedb \
+  -p 5432:5432 \
+  pgvector/pgvector:pg16
+```
+
+### 5. Subir a API
 
 ```bash
 uvicorn app.main:app --reload --port 8000
-```
-
-### 5. Testar
-
-```bash
-curl -X POST http://localhost:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Quanto é 17% de 2480? Use a calculadora."}'
 ```
 
 Resposta esperada (aprox.):
