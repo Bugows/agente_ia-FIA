@@ -12,6 +12,8 @@ from app.tools_externas import lookup_cep
 
 from app.mcp_client import carregar_tools_mcp
 
+from app.skills_loader import descobrir_skills, resumo_para_prompt
+
 load_dotenv()
 
 # Ferramentas que NÓS escrevemos (Aulas 1-4).
@@ -20,6 +22,12 @@ TOOLS = [calculator, knowledge_search, lookup_cep]
 # Ferramentas que VÊM de servidores MCP (Aula 9), sem adaptador sob medida.
 _mcp_tools = carregar_tools_mcp()
 TOOLS = TOOLS + _mcp_tools
+
+# NÍVEL 1: no boot, só os metadados das skills vão ao prompt (poucos tokens).
+SKILLS = descobrir_skills("skills")
+SYSTEM_PROMPT = SYSTEM_PROMPT + "\n\n" + resumo_para_prompt(SKILLS)
+# NÍVEL 2: carregar_skill(SKILLS, nome) traz as instruções completas só
+# quando a tarefa exige — mantendo o contexto enxuto.
 
 # --- Ferramenta 1: calculadora (mantida) ---
 @tool
