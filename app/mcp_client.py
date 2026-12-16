@@ -2,25 +2,29 @@
 # Conecta ao(s) servidor(es) MCP e devolve as ferramentas como tools LangChain.
 
 import asyncio
-import sys
-from langchain_mcp_adapters.client import MultiServerMCPClient
+
+# Carrega as skills
+SKILLS = descobrir_skills("skills")
+SYSTEM_PROMPT += "\n\n" + resumo_para_prompt(SKILLS)
 
 
-# Mapa de servidores MCP. Cada um diz como ser lançado.
-# Aqui, lançamos nosso próprio servidor via stdio (mesmo Python do projeto).
-SERVIDORES = {
-    "empresa": {
-        "command": sys.executable,          # o python atual
-        "args": ["-m", "app.mcp_server"],     # roda app/mcp_server.py
-        "transport": "stdio",
-    }
-}
+def build_tools(mcp_tools=None):
+    """Combina ferramentas locais e ferramentas MCP."""
+    tools = [calculator, knowledge_search, lookup_cep]
+
+    if mcp_tools:
+        tools.extend(mcp_tools)
+
+    return tools
 
 
-async def _carregar_tools_async():
-    client = MultiServerMCPClient(SERVIDORES)
-    # get_tools faz a descoberta: pergunta ao servidor quais ferramentas existem.
-    return await client.get_tools()
+def build_model(tools):
+    """Cria o modelo com as ferramentas disponíveis."""
+    model = ChatOpenAI(
+        model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        temperature=0
+    )
+    return model.bind_tools(tools)
 
 
 def carregar_tools_mcp():
