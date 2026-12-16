@@ -25,3 +25,5 @@ pgvector>=0.3
 
 # --- Cliente HTTP para ferramentas de integração (Aula 4) ---
 httpx>=0.27
+mcp
+langchain-mcp-adapters

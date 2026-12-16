@@ -1,7 +1,7 @@
-# Agentes de IA — Projeto do Curso (Aula 8)
+# Agentes de IA — Projeto do Curso (Aula 9)
 
-> **AGENTES DE IA: A revolução da IA** · Aula 8 — Desenvolvimento Avançado: harness de avaliação (evals) do agente
-> Sistema completo (agente conversacional, MAS, métricas de negócio) agora com um HARNESS DE AVALIAÇÃO: casos golden + checagens automáticas + LLM-as-judge que medem a qualidade do agente de forma objetiva e repetível, expostos em /evals. É o que torna toda melhoria mensurável. FastAPI, Docker, Render.
+> **AGENTES DE IA: A revolução da IA** · Aula 9 — Protocolos e Integrações: agente conectado a um servidor MCP
+> Sistema completo (agente conversacional, MAS, métricas, evals) agora INTEGRADO POR PROTOCOLO: além das ferramentas escritas à mão, o agente consome ferramentas de um servidor MCP (Model Context Protocol) — elas entram na lista TOOLS sem código de adaptação sob medida. FastAPI, Docker, Render.
 
 Este é o ponto de partida do projeto multiagente do curso. A cada aula adicionamos uma
 camada (memória, RAG com PostgreSQL + pgvector, mais ferramentas, orquestração
@@ -43,6 +43,9 @@ agentes-curso/
 │   ├── mas.py          # sistema multiagente: supervisor + trabalhadores (Aula 7)
 │   ├── evals.py        # harness de avaliação: casos, checagens, score (Aula 8)
 │   ├── judge.py        # LLM-as-judge: nota 1-5 com rubrica (Aula 8)
+│   ├── mcp_server.py   # servidor MCP (FastMCP) que expõe uma ferramenta (Aula 9)
+│   ├── mcp_client.py   # cliente MCP: obtém as tools do servidor (Aula 9)
+│   ├── skills_loader.py # carrega Skills (SKILL.md) com progressive disclosure (Aula 9)
 │   └── main.py         # API FastAPI; /chat, /action, /resume, /team, /metrics + /evals
 ├── docs/               # documentos do domínio para ingerir
 ├── .env.example        # modelo de segredos (versionar)
@@ -93,16 +96,12 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 5. Docker - PostgreSQL
+### 5. Testar
 
 ```bash
-# Crie e ative seu ambiente virtual e então suba um PostgreSQL com a extensão pgvector já incluída
-docker run -d --name pgvector-db \
-  -e POSTGRES_USER=agente \
-  -e POSTGRES_PASSWORD=segredo \
-  -e POSTGRES_DB=agentedb \
-  -p 5432:5432 \
-  pgvector/pgvector:pg16
+curl -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Quanto é 17% de 2480? Use a calculadora."}'
 ```
 
 Resposta esperada (aprox.):
@@ -287,6 +286,29 @@ curl http://localhost:8000/evals
 Medir (nota de base) → melhorar o `SYSTEM_PROMPT` em `app/agent.py` → remedir →
 manter se subiu, reverter se caiu. É o que torna o desenvolvimento mensurável.
 O LLM-as-judge precisa de `OPENAI_API_KEY`; as checagens automáticas, não.
+
+---
+
+## Integração por protocolo / MCP (novidade da Aula 9)
+
+O agente deixou de depender só de ferramentas escritas à mão: agora consome
+ferramentas de um servidor MCP (Model Context Protocol). O `app/mcp_server.py`
+expõe uma ferramenta com `@mcp.tool()` (FastMCP); o `app/mcp_client.py` conecta
+ao servidor via stdio (`MultiServerMCPClient`) e devolve as ferramentas já como
+tools do LangChain, que entram na lista `TOOLS` em `app/agent.py` — sem adaptador
+sob medida.
+
+```bash
+# o agente passa a ter, p.ex., a tool 'consultar_estoque' vinda do MCP:
+curl -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "quantos cadernos temos em estoque?", "thread_id": "t1"}'
+# {"status": "concluido", "answer": "Há 45 unidades de caderno em estoque."}
+```
+
+Segurança: conecte apenas a servidores confiáveis e conceda só as tools
+necessárias (menor privilégio) — trate um servidor MCP de terceiros como uma
+dependência de terceiros. Dependências novas: `mcp`, `langchain-mcp-adapters`.
 
 ---
 
