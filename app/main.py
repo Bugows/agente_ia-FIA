@@ -131,25 +131,18 @@ def health():
 # ============================================================
 
 @app.post("/chat")
-def chat(req: ChatRequest, request: Request):
-    """
-    Agente conversacional com ferramentas e memória.
-    """
+async def chat(req: ChatRequest, request: Request):
+    graph = request.app.state.graph
 
     state = {
         "messages": [
-            {
-                "role": "user",
-                "content": req.message,
-            }
+            {"role": "user", "content": req.message}
         ],
         "pending_action": None,
         "approved": None,
     }
 
-    graph = request.app.state.graph
-
-    result = graph.invoke(
+    result = await graph.ainvoke(
         state,
         config=_config(req.thread_id),
     )
