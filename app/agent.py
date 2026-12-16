@@ -17,15 +17,8 @@ from app.skills_loader import descobrir_skills, resumo_para_prompt
 load_dotenv()
 
 # Ferramentas que NÓS escrevemos (Aulas 1-4).
-TOOLS = [calculator, knowledge_search, lookup_cep]
+# TOOLS = [calculator, knowledge_search, lookup_cep]
 
-# Ferramentas que VÊM de servidores MCP (Aula 9), sem adaptador sob medida.
-_mcp_tools = carregar_tools_mcp()
-TOOLS = TOOLS + _mcp_tools
-
-# NÍVEL 1: no boot, só os metadados das skills vão ao prompt (poucos tokens).
-SKILLS = descobrir_skills("skills")
-SYSTEM_PROMPT = SYSTEM_PROMPT + "\n\n" + resumo_para_prompt(SKILLS)
 # NÍVEL 2: carregar_skill(SKILLS, nome) traz as instruções completas só
 # quando a tarefa exige — mantendo o contexto enxuto.
 
@@ -63,16 +56,23 @@ SYSTEM_PROMPT = (
     "Use 'calculator' para cálculos exatos, 'knowledge_search' para perguntas "
     "sobre políticas e informações da empresa, e 'lookup_cep' para consultar "
     "endereços a partir de um CEP. "
-
     # Restrição explícita que ataca a falha de 'fora de escopo':
-
-    #"Responda com base nos resultados das ferramentas;  "
-    #"se a busca de conhecimento não encontrar, diga que não sabe; se uma ferramenta "
-    #"falhar, explique e responda de forma concisa. "
-    # "Se a informação NÃO estiver na base, diga claramente que NÃO TEM "
-    # "essa informação — nunca invente. Responda conciso, em português brasileiro."
+    "Responda com base nos resultados das ferramentas;  "
+    "se a busca de conhecimento não encontrar, diga que não sabe; se uma ferramenta "
+    "falhar, explique e responda de forma concisa. "
+    "Se a informação NÃO estiver na base, diga claramente que NÃO TEM "
+    "essa informação — nunca invente. Responda conciso, em português brasileiro."
 )
 
+# Carrega as skills disponíveis
+SKILLS = descobrir_skills("skills")
+SYSTEM_PROMPT += "\n\n" + resumo_para_prompt(SKILLS)
+
+# Combina ferramentas locais e ferramentas MCP
+TOOLS = [calculator, knowledge_search, lookup_cep]
+
+_mcp_tools = carregar_tools_mcp()
+TOOLS.extend(_mcp_tools)
 
 def build_model():
     """Cria o modelo já com as ferramentas vinculadas (tool calling)."""
