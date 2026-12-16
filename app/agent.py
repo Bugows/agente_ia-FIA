@@ -10,8 +10,16 @@ from langchain_openai import ChatOpenAI
 from app.rag import get_vector_store
 from app.tools_externas import lookup_cep
 
+from app.mcp_client import carregar_tools_mcp
+
 load_dotenv()
 
+# Ferramentas que NÓS escrevemos (Aulas 1-4).
+TOOLS = [calculator, knowledge_search, lookup_cep]
+
+# Ferramentas que VÊM de servidores MCP (Aula 9), sem adaptador sob medida.
+_mcp_tools = carregar_tools_mcp()
+TOOLS = TOOLS + _mcp_tools
 
 # --- Ferramenta 1: calculadora (mantida) ---
 @tool
